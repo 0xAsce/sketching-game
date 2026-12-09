@@ -1155,13 +1155,13 @@ export default function Home() {
     resultsChainIndex: 0,
   });
 
-  // Read ?room= from URL to pre-fill the join code
-  const [initialRoomCode, setInitialRoomCode] = useState<string | undefined>();
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const room = params.get("room");
-    if (room) setInitialRoomCode(room.toUpperCase());
-  }, []);
+  // Read ?room= from URL to pre-fill the join code.
+  // Lazy initialiser runs once on mount — safe because this is a client component.
+  const [initialRoomCode] = useState<string | undefined>(() => {
+    if (typeof window === "undefined") return undefined;
+    const room = new URLSearchParams(window.location.search).get("room");
+    return room ? room.toUpperCase() : undefined;
+  });
 
   /* ══════════════════════════════════════════
      GAME FLOW HELPERS
